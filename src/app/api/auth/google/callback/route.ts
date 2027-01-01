@@ -70,13 +70,16 @@ export const GET = route(async (request) => {
     }
 
     const existing = await prisma.organizer.findFirst({ where: { email: { equals: email, mode: "insensitive" } } });
+    // Sign-up doesn't prove an address, so whoever set this password may not own it. The
+    // first time the owner arrives through Google, drop it, which also ends its sessions.
+    const unproven = !!existing?.passwordHash && !existing.picture;
     const organizer = existing
       ? await prisma.organizer.update({
           where: { id: existing.id },
-          data: { name: existing.name ?? claims.name, picture: claims.picture ?? existing.picture },
+          data: { name: existing.name ?? claims.name, picture: claims.picture ?? existing.picture, ...(unproven ? { passwordHash: null } : {}) },
         })
       : await prisma.organizer.create({ data: { email, name: claims.name, picture: claims.picture } });
-    const response = NextResponse.redirect(`${base}${safeNext(saved.next)}`);
+    const response = NextResponse.redirect(`${base}${unproven ? "/dashboard/profile?password=removed" : safeNext(saved.next)}`);
     setCookie(request, response, "vc_oauth", "", 0);
     return startSession(request, response, organizer);
   } catch (error) {
