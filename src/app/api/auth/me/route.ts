@@ -1,30 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
-import { requireAuth } from "@/lib/middleware/auth";
-import { createSuccessResponse, handleAPIError, APIError } from "@/lib/errors";
-import { prisma } from "../../../../../prisma/client";
+import { currentOrganizer } from "@/lib/server/auth";
+import { schemaReady } from "@/lib/server/db";
+import { emailConfig, googleConfig } from "@/lib/server/env";
+import { route } from "@/lib/server/http";
 
-export async function GET(request: NextRequest) {
-  try {
-    const authResult = await requireAuth(request);
-    if (authResult instanceof NextResponse) return authResult;
-
-    const user = await prisma.organizer.findUnique({
-      where: { id: authResult.user.id },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        picture: true,
-        createdAt: true,
-      },
-    });
-
-    if (!user) {
-      throw new APIError(404, "User not found");
-    }
-
-    return createSuccessResponse(user);
-  } catch (error) {
-    return handleAPIError(error);
-  }
-}
+export const GET = route(async (request) => {
+  const o = await currentOrganizer(request);
+  return {
+    user: o && { id: o.id, email: o.email, name: o.name, picture: o.picture, hasPassword: !!o.passwordHash },
+    google: !!googleConfig(),
+    email: !!emailConfig(),
+    upgraded: o ? await schemaReady() : undefined,
+  };
+});

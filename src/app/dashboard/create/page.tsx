@@ -1,17 +1,33 @@
-import React, { Suspense } from "react";
-import { CreateCheckInPageContent } from "./create-content";
-import { Loader2 } from "lucide-react";
+"use client";
 
-export default function CreateCheckInPage() {
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { EventForm, blankEvent } from "@/components/event-form";
+import { useMe } from "@/components/shell";
+import { api } from "@/lib/client";
+import type { EventDetail } from "@/lib/types";
+
+export default function CreatePage() {
+  const router = useRouter();
+  const client = useQueryClient();
+  const me = useMe();
+  const [initial] = useState(blankEvent);
   return (
-    <Suspense 
-      fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-yellow-500" />
-        </div>
-      }
-    >
-      <CreateCheckInPageContent />
-    </Suspense>
+    <div className="grid gap-8">
+      <h1>New event</h1>
+      <EventForm
+        create
+        initial={initial}
+        upgraded={me.data?.upgraded !== false}
+        emailReady={!!me.data?.email}
+        submitLabel="Create event"
+        onSubmit={async (values) => {
+          const event = await api<EventDetail>("/events", { body: values });
+          client.invalidateQueries({ queryKey: ["events"] });
+          router.push(`/dashboard/events/${event.slug}`);
+        }}
+      />
+    </div>
   );
 }

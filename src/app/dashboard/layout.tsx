@@ -1,44 +1,32 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useOrganizer } from "@/hooks";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { Loader2 } from "lucide-react";
+import { Page, useMe } from "@/components/shell";
+import { Failed, Loading, Note } from "@/components/ui";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  const { meQuery } = useOrganizer();
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const me = useMe();
   const router = useRouter();
-
+  const path = usePathname();
+  const out = me.data && !me.data.user;
   useEffect(() => {
-    document.title = "Dashboard - ValidCheck";
-    
-    // Redirect if not logged in and not loading
-    if (!meQuery.isLoading && !meQuery.data) {
-      router.push("/auth");
-    }
-  }, [meQuery.isLoading, meQuery.data, router]);
-
-  if (meQuery.isLoading) {
-    return (
-      <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 flex items-center justify-center">
-        <Loader2 className="w-10 h-10 animate-spin text-yellow-500" />
-      </div>
-    );
-  }
-
-  // If not authenticated, don't show the dashboard content (it will redirect anyway)
-  if (!meQuery.data) {
-    return null;
-  }
+    if (out) router.replace(`/auth?next=${encodeURIComponent(path)}`);
+  }, [out, path, router]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-    >
-      {children}
-    </motion.div>
+    <Page>
+      {me.error ? <Failed error={me.error} retry={() => me.refetch()} /> : !me.data?.user ? <Loading /> : (
+        <>
+          {me.data.upgraded === false && (
+            <Note tone="wait" className="mb-6">
+              <strong>Database update needed.</strong> Events and on-the-day check-in work. Tickets, scanning, imports, staff links and the other new features turn on
+              after you run <code>npm run db:migrate</code>. The README explains how.
+            </Note>
+          )}
+          {children}
+        </>
+      )}
+    </Page>
   );
 }

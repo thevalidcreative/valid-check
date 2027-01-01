@@ -1,17 +1,9 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AuthContent } from "./auth-content";
-import { Loader2 } from "lucide-react";
+import { Page } from "@/components/shell";
+import { AuthForm } from "./form";
 
+export const metadata: Metadata = { title: "Sign in" };
 export default function AuthPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#FFF9E5]">
-          <Loader2 className="w-10 h-10 animate-spin text-yellow-500" />
-        </div>
-      }
-    >
-      <AuthContent />
-    </Suspense>
-  );
+  return <Page><Suspense><AuthForm /></Suspense></Page>;
 }

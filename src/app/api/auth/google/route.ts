@@ -1,31 +1,27 @@
-import { NextRequest, NextResponse } from "next/server";
-import { securityMiddleware } from "@/lib/middleware/security";
-import { handleAPIError } from "@/lib/errors";
-import { env } from "@/config/env";
+import { NextResponse } from "next/server";
+import { newToken, setCookie, sign } from "@/lib/server/auth";
+import { googleConfig, siteUrl } from "@/lib/server/env";
+import { ApiError, route } from "@/lib/server/http";
 
-export async function GET(request: NextRequest) {
-  return securityMiddleware(request, async () => {
-    try {
-      const searchParams = request.nextUrl.searchParams;
-      const type = searchParams.get("type") || "organizer";
-      const slug = searchParams.get("slug") || "";
-
-      // Encode state to pass through OAuth flow
-      const state = encodeURIComponent(JSON.stringify({ type, slug }));
-
-      const authUrl =
-        `https://accounts.google.com/o/oauth2/v2/auth?` +
-        `client_id=${env.GOOGLE_CLIENT_ID}` +
-        `&response_type=code` +
-        `&scope=openid%20email%20profile` +
-        `&state=${state}` +
-        `&redirect_uri=${encodeURIComponent(
-          `${env.FRONTEND_URL}/api/auth/google/callback`,
-        )}`;
-
-      return NextResponse.redirect(authUrl);
-    } catch (error) {
-      return handleAPIError(error);
-    }
-  });
-}
+/** Starts Google sign-in: for organisers, or for an attendee proving their address (?event=slug). */
+export const GET = route(async (request) => {
+  const google = googleConfig();
+  if (!google) throw new ApiError(404, "Google sign-in isn't set up on this site.", "OFF");
+  const slug = request.nextUrl.searchParams.get("event") ?? "";
+  const nextPath = request.nextUrl.searchParams.get("next") ?? "";
+  const state = newToken();
+  const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  url.search = new URLSearchParams({
+    client_id: google.id,
+    response_type: "code",
+    scope: "openid email profile",
+    state,
+    nonce: state,
+    redirect_uri: `${siteUrl(request)}/api/auth/google/callback`,
+    prompt: "select_account",
+  }).toString();
+  const response = NextResponse.redirect(url);
+  // The callback only accepts a reply matching the browser that started.
+  setCookie(request, response, "vc_oauth", sign("oauth", { state, slug, next: nextPath }, 600), 600);
+  return response;
+});

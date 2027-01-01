@@ -1,16 +1,5 @@
-import { NextRequest } from "next/server";
-import { createSuccessResponse } from "@/lib/errors";
+import { NextResponse } from "next/server";
+import { endSession } from "@/lib/server/auth";
+import { route } from "@/lib/server/http";
 
-export async function POST(request: NextRequest) {
-  // Clear the httpOnly token cookie set at login/register
-  const response = createSuccessResponse({}, "Logged out");
-  response.cookies.set("token", "", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 0,
-  });
-
-  return response;
-}
+export const POST = route(async (request) => endSession(request, NextResponse.json({ data: { ok: true } })));
