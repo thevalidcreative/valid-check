@@ -17,12 +17,14 @@ export interface PersonValues {
 }
 
 /** One form for every way a person is added: on their own phone, at the door, at a kiosk, or by an organiser. */
-export function PersonForm({ event, initial, lockEmail, organiser, submitLabel, onSubmit, children, consentLabel, big }: {
+export function PersonForm({ event, initial, lockEmail, organiser, shared, submitLabel, onSubmit, children, consentLabel, big }: {
   event: Needs;
   initial?: Partial<PersonValues>;
   lockEmail?: boolean;
   /** Organisers may leave attendee-only answers blank, and don't consent for other people. */
   organiser?: boolean;
+  /** A device used for many people must not suggest one person's details to the next. */
+  shared?: boolean;
   submitLabel: string;
   onSubmit: (values: PersonValues) => Promise<void>;
   children?: ReactNode;
@@ -36,6 +38,7 @@ export function PersonForm({ event, initial, lockEmail, organiser, submitLabel, 
   const answer = (id: string, value: string | boolean) => setValues((v) => ({ ...v, answers: { ...v.answers, [id]: value } }));
   const err = problem?.fields ?? {};
   const required = !organiser;
+  const fill = (kind: string) => (organiser || shared ? "off" : kind);
 
   return (
     <form
@@ -57,19 +60,19 @@ export function PersonForm({ event, initial, lockEmail, organiser, submitLabel, 
       }}
     >
       <Field label="Full name" error={err.fullName}>
-        <Input autoComplete={organiser ? "off" : "name"} value={values.fullName} onChange={(e) => set({ fullName: e.target.value })} required />
+        <Input autoComplete={fill("name")} value={values.fullName} onChange={(e) => set({ fullName: e.target.value })} required />
       </Field>
       <Field label="Email" error={err.email}>
-        <Input type="email" inputMode="email" autoCapitalize="none" autoComplete={organiser ? "off" : "email"} value={values.email} readOnly={lockEmail} onChange={(e) => set({ email: e.target.value })} required />
+        <Input type="email" inputMode="email" autoCapitalize="none" autoComplete={fill("email")} value={values.email} readOnly={lockEmail} onChange={(e) => set({ email: e.target.value })} required />
       </Field>
       {(event.collectPhone || organiser) && (
         <Field label="Phone" optional={!required || !event.collectPhone} error={err.phone}>
-          <Input type="tel" autoComplete={organiser ? "off" : "tel"} value={values.phone ?? ""} onChange={(e) => set({ phone: e.target.value })} />
+          <Input type="tel" autoComplete={fill("tel")} value={values.phone ?? ""} onChange={(e) => set({ phone: e.target.value })} />
         </Field>
       )}
       {event.collectDOB && (
         <Field label="Date of birth" optional={!required} error={err.dateOfBirth}>
-          <Input type="date" autoComplete={organiser ? "off" : "bday"} value={values.dateOfBirth ?? ""} onChange={(e) => set({ dateOfBirth: e.target.value })} />
+          <Input type="date" autoComplete={fill("bday")} value={values.dateOfBirth ?? ""} onChange={(e) => set({ dateOfBirth: e.target.value })} />
         </Field>
       )}
       {event.ticketTypes.length > 0 && (

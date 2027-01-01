@@ -110,6 +110,7 @@ export function EventForm({ initial, upgraded, emailReady, submitLabel, onSubmit
       </Section>
 
       <Section title="Registration">
+        {!create && <Check label="The event page is on" hint="When off, nobody can register or check themselves in. Staff can still scan." checked={v.isActive} onChange={(e) => set({ isActive: e.target.checked })} />}
         <Check label="Anyone with the link can register" hint="Turn this off for an invitation-only list." checked={v.allowSelfRegistration} onChange={(e) => set({ allowSelfRegistration: e.target.checked })} />
         <Field label="Capacity" optional hint={v.isRecurring ? "For a repeating event, this is the limit for each session." : "Registration stops when this many people are confirmed."} error={err.capacity}>
           <Input type="number" min={1} inputMode="numeric" className="max-w-40" value={v.capacity ?? ""} onChange={(e) => set({ capacity: num(e.target.value) })} />
