@@ -81,7 +81,7 @@ export async function updateEvent(event: EventRecord, parsed: Update, sent: Reco
 
   await inEventLock(event.id, async (tx) => {
     const { eventDate, startTime, endTime, recurrenceEnd, ...rest } = fields;
-    void eventDate, startTime, endTime, recurrenceEnd;
+    void [eventDate, startTime, endTime, recurrenceEnd];
     await tx.checkInPage.update({
       where: { id: event.id },
       data: {

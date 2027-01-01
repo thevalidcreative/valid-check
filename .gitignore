@@ -13,3 +13,4 @@ prisma/generated
 test-results/
 playwright-report/
 .e2e/
+.eslintcache
