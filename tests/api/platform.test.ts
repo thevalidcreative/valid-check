@@ -1,3 +1,4 @@
+import pg from "pg";
 import { beforeAll, describe, expect, it } from "vitest";
 import { urlFor } from "../databases";
 import { Client, allRoutes, doorClient, makeEvent, organiser, PASSWORD, person, today } from "./client";
@@ -300,6 +301,33 @@ describe("registration", () => {
     await owner.patch(`/api/events/${slug}`, { capacity: 5 });
     live = (await owner.get(`/api/events/${slug}/live`)).data;
     expect([live.registered, live.waitlisted]).toEqual([5, 4]);
+  });
+
+  it("makes everything that takes a place wait its turn", async () => {
+    // Races pass by luck. Holding the lock from outside shows each route really queues for it.
+    const owner = await organiser();
+    const slug = await makeEvent(owner, { capacity: 1 });
+    const guest = person("Early Guest");
+    const { ticket } = (await new Client().post(`/api/public/events/${slug}/register`, guest)).data;
+    const db = new pg.Client({ connectionString: urlFor("validcheck_test") });
+    await db.connect();
+    await db.query("BEGIN");
+    await db.query(`SELECT pg_advisory_xact_lock(hashtextextended((SELECT "id" FROM "CheckInPage" WHERE "slug" = $1), 0))`, [slug]);
+    const finished: string[] = [];
+    const calls = {
+      register: new Client().post(`/api/public/events/${slug}/register`, person()),
+      "walk-in": owner.post(`/api/door/${slug}/walk-in`, person()),
+      "self check-in": new Client().post(`/api/public/events/${slug}/check-in`, { ticket }),
+      scan: owner.post(`/api/door/${slug}/scan`, { code: ticket }),
+    };
+    const all = Promise.all(Object.entries(calls).map(([name, call]) => call.then((r) => { finished.push(name); return r; })));
+    await new Promise((r) => setTimeout(r, 700));
+    expect(finished).toEqual([]);
+    await db.query("COMMIT");
+    await db.end();
+    const [register, walkIn, self, scan] = await all;
+    expect([register.code, walkIn.code]).toEqual(["FULL", "FULL"]);
+    expect([self.data.outcome, scan.data.outcome].sort()).toEqual(["ADMITTED", "ALREADY_IN"]);
   });
 
   it("refuses a second registration for the same email, whatever its case", async () => {
