@@ -8,7 +8,7 @@ export const urlFor = (name: string) => `${SERVER}/${name}`;
 export const PLATFORM_MIGRATION = "20270101170000_event_platform";
 
 export async function recreate(name: string) {
-  if (!/^validcheck_(test|legacy|e2e)$/.test(name)) throw new Error(`Refusing to recreate ${name}`);
+  if (!/^validcheck_(test|legacy|e2e|basic)$/.test(name)) throw new Error(`Refusing to recreate ${name}`);
   const admin = new pg.Client({ connectionString: `${SERVER}/postgres` });
   await admin.connect();
   await admin.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
