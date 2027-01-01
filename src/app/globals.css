@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+/* Signs over a door: cool white card, near-black ink, one signal yellow.
+   Green, red and amber only ever mean "let in", "stop" and "look again". */
+:root {
+  color-scheme: light;
+  --bg: #f3f5f8;
+  --panel: #ffffff;
+  --sunk: #e8ebf1;
+  --ink: #12151d;
+  --soft: #525a6b;
+  --line: #d3d8e2;
+  --edge: #7d8799;
+  --signal: #ffd21f;
+  --signal-press: #f2c200;
+  --on-signal: #12151d;
+  --go: #0a6b43;
+  --go-wash: #dcf3e7;
+  --stop: #b3261e;
+  --stop-wash: #fbe5e3;
+  --wait: #7a4a00;
+  --wait-wash: #ffedc7;
+  --bar: #2a5bd7;
+  --focus: #2a5bd7;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1118;
+  --panel: #171b25;
+  --sunk: #222836;
+  --ink: #f0f3f9;
+  --soft: #a7b0c2;
+  --line: #2d3444;
+  --edge: #77839a;
+  --signal: #ffd21f;
+  --signal-press: #ffe066;
+  --on-signal: #12151d;
+  --go: #63d59b;
+  --go-wash: #12372a;
+  --stop: #ff9a90;
+  --stop-wash: #47201d;
+  --wait: #ffc65c;
+  --wait-wash: #3e2e0d;
+  --bar: #5b8bff;
+  --focus: #8db0ff;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-signal: var(--signal);
+  --color-on-signal: var(--on-signal);
+  --color-go: var(--go);
+  --color-go-wash: var(--go-wash);
+  --color-stop: var(--stop);
+  --color-stop-wash: var(--stop-wash);
+  --color-wait: var(--wait);
+  --color-wait-wash: var(--wait-wash);
+  --color-bar: var(--bar);
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-bg text-ink font-sans antialiased; font-size: 1rem; line-height: 1.5; }
+  h1, h2, h3, .sign { font-stretch: 116%; font-weight: 750; line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; }
+  h1 { font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem); }
+  h2 { font-size: 1.25rem; }
+  h3 { font-size: 1.0625rem; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  button, [role="button"], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  .num { font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--signal); color: var(--on-signal); }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 font-semibold no-underline;
+    min-height: 2.75rem; border: 1.5px solid transparent; transition: background-color 120ms;
+  }
+  .btn:disabled { opacity: 0.55; }
+  .btn-main { background: var(--signal); color: var(--on-signal); }
+  .btn-main:hover:not(:disabled) { background: var(--signal-press); }
+  .btn-line { background: var(--panel); border-color: var(--edge); }
+  .btn-line:hover:not(:disabled) { background: var(--sunk); }
+  .btn-bare { @apply px-3; }
+  .btn-bare:hover:not(:disabled) { background: var(--sunk); }
+  .btn-stop { background: var(--panel); color: var(--stop); border-color: currentColor; }
+  .btn-stop:hover:not(:disabled) { background: var(--stop-wash); }
+  .btn-big { min-height: 3.5rem; font-size: 1.125rem; @apply px-6; }
+
+  .field { @apply w-full rounded-md bg-panel px-3 text-ink; min-height: 2.75rem; border: 1.5px solid var(--edge); font-size: 1rem; }
+  .field::placeholder { color: var(--soft); opacity: 1; }
+  .field[aria-invalid="true"] { border-color: var(--stop); }
+  textarea.field { @apply py-2; }
+  input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; accent-color: var(--ink); flex: none; }
+
+  .panel { @apply rounded-lg bg-panel; border: 1px solid var(--line); }
+  .wrap { @apply mx-auto w-full px-4 sm:px-6; max-width: 72rem; }
+
+  /* A ticket: two parts joined by a perforation with punched ends. */
+  .stub { --notch: 0.55rem; position: relative; }
+  .stub-tear { position: relative; border-top: 2px dashed var(--line); margin-inline: 1rem; }
+  .stub-tear::before, .stub-tear::after {
+    content: ""; position: absolute; top: calc(var(--notch) * -1 - 1px); width: calc(var(--notch) * 2); height: calc(var(--notch) * 2);
+    border-radius: 50%; background: var(--bg); border: 1px solid var(--line);
+  }
+  .stub-tear::before { left: calc(-1rem - var(--notch) - 1px); clip-path: inset(0 0 0 50%); }
+  .stub-tear::after { right: calc(-1rem - var(--notch) - 1px); clip-path: inset(0 50% 0 0); }
+
+  .tag { @apply inline-flex items-center gap-1 rounded px-2 font-semibold; font-size: 0.8125rem; line-height: 1.6; background: var(--sunk); }
+  .tag-go { background: var(--go-wash); color: var(--go); }
+  .tag-stop { background: var(--stop-wash); color: var(--stop); }
+  .tag-wait { background: var(--wait-wash); color: var(--wait); }
+
+  .skeleton { @apply rounded-md; background: var(--sunk); animation: pulse 1.4s ease-in-out infinite; }
+}
+
+@keyframes pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

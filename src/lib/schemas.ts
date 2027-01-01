@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { isTimeZone } from "./schedule";
 
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2027-06-30").refine((d) => !isNaN(Date.parse(d)), "That date doesn't exist");
+const date = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2027-06-30")
+  // Date.parse turns 31 February into 3 March; comparing the round trip catches it.
+  .refine((d) => !isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d), "That date doesn't exist");
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 09:30");
 const blankToNull = <T extends z.ZodType>(schema: T) =>
   z.preprocess((v) => (v === "" || v === undefined ? null : v), schema.nullable());
