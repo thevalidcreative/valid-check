@@ -53,7 +53,7 @@ export function Kiosk({ slug }: { slug: string }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {me.data?.user && <Note tone="wait" className="rounded-none">You&rsquo;re signed in as an organiser on this device. Before leaving it with guests, sign out and open a kiosk link instead.</Note>}
+      {me.data?.user && <aside aria-label="Warning for organisers"><Note tone="wait" className="rounded-none">You&rsquo;re signed in as an organiser on this device. Before leaving it with guests, sign out and open a kiosk link instead.</Note></aside>}
       <main className="wrap flex !max-w-2xl flex-1 flex-col justify-center gap-8 py-8">
         {done ? (
           <button type="button" onClick={home} className="w-full rounded-lg text-left">

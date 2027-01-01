@@ -65,7 +65,7 @@ export default function BadgesPage() {
           <p className="text-sm text-soft">In the print window, set the scale to 100% and turn off headers and footers.</p>
         </div>
       </div>
-      <div className="overflow-x-auto print:overflow-visible">
+      <div className="overflow-x-auto print:overflow-visible" role="region" aria-label="Badge preview" tabIndex={0}>
         {pages.map((group, i) => (
           <div key={i} className="mb-6 grid w-max gap-0 bg-white text-black print:mb-0" style={{ gridTemplateColumns: `repeat(${p.columns}, ${p.w}mm)`, breakAfter: i < pages.length - 1 ? "page" : undefined }}>
             {group.map((g) => <Badge key={g.id} guest={g} title={event.title} qr={qr && g.code ? `${window.location.origin}/t/${g.code}` : null} w={p.w} h={p.h} />)}
@@ -80,7 +80,7 @@ function Badge({ guest, title, qr, w, h }: { guest: FullGuest; title: string; qr
   // Shrink long names to fit; the widest word decides, since words don't break.
   const room = w - 10 - (qr ? h * 0.45 : 0);
   const longest = Math.max(...guest.name.split(/\s+/).map((word) => word.length));
-  const size = Math.min(h * 0.2, (room / Math.max(longest, 1)) * 1.45, guest.name.length > 24 ? h * 0.14 : 99);
+  const size = Math.min(h * 0.2, (room / Math.max(longest, 1)) * 1.3, guest.name.length > 24 ? h * 0.14 : 99);
   return (
     <div className="flex flex-col overflow-hidden border border-dashed border-neutral-300 print:border-transparent" style={{ width: `${w}mm`, height: `${h}mm`, padding: "4mm 5mm" }}>
       <p className="truncate font-semibold" style={{ fontSize: `${Math.max(2.6, h * 0.055)}mm` }}>{title}</p>

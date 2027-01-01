@@ -2,7 +2,7 @@
 
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { AlertTriangle, CheckCircle2, Info, Loader2, X } from "lucide-react";
-import { createContext, useContext, useId, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
+import { createContext, useContext, useId, useRef, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -108,12 +108,16 @@ export function Failed({ error, retry }: { error: unknown; retry?: () => void })
 export function Dialog({ open, onClose, title, description, children, wide }: {
   open: boolean; onClose: () => void; title: string; description?: ReactNode; children: ReactNode; wide?: boolean;
 }) {
+  // Radix returns focus to its own trigger, and these dialogs are opened by ordinary buttons.
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <RadixDialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
         <RadixDialog.Content
           {...(description ? {} : { "aria-describedby": undefined })}
+          onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement | null; }}
+          onCloseAutoFocus={(e) => { e.preventDefault(); opener.current?.focus(); }}
           className={cn("fixed inset-x-0 bottom-0 z-50 grid max-h-[92dvh] gap-4 overflow-y-auto rounded-t-xl bg-panel p-5 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6", wide ? "sm:max-w-2xl" : "sm:max-w-md")}
         >
           <div className="flex items-start justify-between gap-4">

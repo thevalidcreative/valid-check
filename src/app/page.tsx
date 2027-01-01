@@ -4,8 +4,8 @@ import { Footer, Header } from "@/components/shell";
 
 const ANSWERS = [
   { word: "Let in", name: "Ada Obi", note: "General", style: "bg-go text-bg" },
-  { word: "Already in", name: "Ben Hale", note: "Scanned at 18:42", style: "bg-signal text-on-signal" },
-  { word: "Not on the list", name: "Unknown ticket", note: "Search by name instead", style: "bg-stop text-bg" },
+  { word: "Already in", name: "Ben Hale", note: "came in at 18:42", style: "bg-signal text-on-signal" },
+  { word: "Not on the list", name: "Unknown ticket", note: "search by name instead", style: "bg-stop text-bg" },
 ];
 
 const PARTS = [
@@ -44,7 +44,7 @@ export default function Home() {
           <div>
             <h1 className="!text-[clamp(2.5rem,1.6rem+4.4vw,4.75rem)] !leading-[0.98]">Know who&rsquo;s in the room.</h1>
             <p className="mt-6 max-w-[34rem] text-lg text-soft">
-              ValidCheck registers your guests, scans their tickets at the door, and keeps count as they arrive. It keeps scanning when the venue Wi-Fi drops.
+              ValidCheck registers your guests, scans their tickets at the door, and keeps count as they arrive. It keeps scanning when the venue Wi‑Fi drops.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/auth?mode=signup" className="btn btn-main btn-big">Create an event <ArrowRight className="size-5" aria-hidden /></Link>
@@ -56,7 +56,7 @@ export default function Home() {
               {ANSWERS.map((a, i) => (
                 <div key={a.word} className={`grid rounded-lg px-5 sm:px-7 ${a.style} ${i === 0 ? "py-9" : "py-4"}`}>
                   <span className={`sign ${i === 0 ? "text-5xl sm:text-6xl" : "text-2xl"}`}>{a.word}</span>
-                  <span className={i === 0 ? "mt-3 text-xl font-semibold" : "font-medium"}>{a.name}, {a.note.charAt(0).toLowerCase() + a.note.slice(1)}</span>
+                  <span className={i === 0 ? "mt-3 text-xl font-semibold" : "font-medium"}>{a.name}, {a.note}</span>
                 </div>
               ))}
             </div>

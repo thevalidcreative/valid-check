@@ -43,12 +43,12 @@ export default function EventLayout({ children }: { children: React.ReactNode })
             {upgraded && role !== "VIEWER" && <Link href={`/door/${slug}`} className="btn btn-main"><ScanLine className="size-5" aria-hidden /> Scan tickets</Link>}
           </div>
         </div>
-        <nav aria-label="Event" className="-mx-4 flex gap-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0">
+        <nav aria-label="Event" className="-mx-4 flex overflow-x-auto border-b border-line px-2 sm:mx-0 sm:gap-1 sm:px-0">
           {tabs.map(([to, name]) => {
             const here = path === base + to;
             return (
               <Link key={to} href={base + to} aria-current={here ? "page" : undefined}
-                className={cn("-mb-px border-b-4 border-transparent px-3 py-3 font-semibold no-underline -outline-offset-2", here ? "border-signal" : "text-soft hover:text-ink")}>
+                className={cn("-mb-px border-b-4 border-transparent px-2 py-3 sm:px-3 font-semibold no-underline -outline-offset-2", here ? "border-signal" : "text-soft hover:text-ink")}>
                 {name}
               </Link>
             );
