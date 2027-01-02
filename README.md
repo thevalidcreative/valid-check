@@ -96,3 +96,13 @@ The API and browser tests create and drop databases named `validcheck_*` on `pos
 Next.js, React, TypeScript, Prisma, PostgreSQL and Tailwind CSS. `src/lib/server` holds the rules, `src/app/api` the routes, and `src/app/door` the offline scanner with its service worker in `public/sw.js`. [docs/ROADMAP.md](docs/ROADMAP.md) records the research behind this version and what could come next.
 
 MIT licence.
+
+## Author
+
+Made by The Valid Creative.
+
+- This project: [validcheck.thevalidcreative.com](https://validcheck.thevalidcreative.com)
+- Portfolio: [thevalidcreative.com](https://www.thevalidcreative.com)
+- GitHub: [thevalidcreative](https://github.com/thevalidcreative)
+- LinkedIn: [thevalidcreative](https://www.linkedin.com/in/thevalidcreative)
+- X: [yovalidcreative](https://x.com/yovalidcreative)
